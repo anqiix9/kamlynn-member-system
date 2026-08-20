@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAMLYNN 神灵 · 会员系统</title>
+<style>
+:root{--bg:#08070d;--card:#12101a;--card2:#171320;--line:#292333;--p:#9b68ff;--p2:#c09aff;--pink:#ff78c8;--text:#f7f3ff;--muted:#9c95aa;--green:#70e0ac}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#2b1742 0,transparent 30%),radial-gradient(circle at 100% 15%,#28142e 0,transparent 27%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}.app{min-height:100vh;display:flex}
+aside{width:245px;position:fixed;inset:0 auto 0 0;background:#090810ee;border-right:1px solid var(--line);padding:26px 17px}.logo{padding:0 11px 28px}.brand{font-weight:900;font-size:25px;letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--p2),var(--pink));-webkit-background-clip:text;color:transparent}.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:5px}.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:#aaa2b8;text-align:left;padding:13px 14px;border-radius:11px;cursor:pointer}.nav button:hover,.nav button.active{background:#9b68ff13;color:#fff;box-shadow:inset 3px 0 var(--p)}
+main{margin-left:245px;width:calc(100% - 245px);padding:30px;max-width:1450px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:23px}h1{margin:0 0 5px;font-size:28px}.desc{color:var(--muted);font-size:13px}.primary{border:0;color:white;background:linear-gradient(135deg,var(--p),#7040d8);padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.card,.panel{background:linear-gradient(145deg,#15121e,#0f0d15);border:1px solid var(--line);border-radius:16px}.card{padding:18px}.label{font-size:12px;color:var(--muted)}.num{font-size:25px;font-weight:800;margin-top:9px}.accent{color:var(--p2)}
+.grid{display:grid;grid-template-columns:1.5fr .8fr;gap:17px}.panel{padding:19px}.panel h2{font-size:16px;margin:0 0 14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{padding:12px 9px;border-bottom:1px solid #24202e;text-align:left;font-size:13px}th{color:#8f889e}.status{color:var(--green)}.empty{text-align:center;color:var(--muted);padding:28px}
+.search{width:100%;padding:11px 12px;margin-bottom:13px;background:#0b0a11;border:1px solid var(--line);border-radius:10px;color:white;outline:0}.member{display:flex;gap:12px;align-items:center;padding:12px;border-radius:11px}.member:hover{background:#ffffff05}.avatar{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,var(--p),var(--pink));display:grid;place-items:center;font-weight:800}.mi{flex:1}.mi b{font-size:13px}.mi small,.right small{display:block;color:var(--muted);margin-top:3px}.right{text-align:right}.quick{display:grid;gap:9px}.quick button{background:#11101a;border:1px solid var(--line);color:#ddd;padding:10px;border-radius:9px;text-align:left;cursor:pointer}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal.show{display:flex}.box{width:min(600px,100%);background:#14111c;border:1px solid var(--line);border-radius:17px;padding:21px}.box h2{margin:0 0 17px}.form{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form label{font-size:12px;color:var(--muted);display:grid;gap:7px}.form input,.form select{background:#0b0a11;border:1px solid var(--line);color:#fff;border-radius:9px;padding:10px;outline:0}.full{grid-column:1/-1}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.secondary{border:1px solid var(--line);background:#211d2b;color:#ddd;padding:10px 15px;border-radius:9px;cursor:pointer}
+@media(max-width:900px){aside{width:70px;padding:20px 9px}.brand{font-size:0}.brand:after{content:"K";font-size:24px}.sub{display:none}.nav button{font-size:0;text-align:center}.nav button:before{content:"✦";font-size:18px}main{margin-left:70px;width:calc(100% - 70px);padding:20px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.cards{grid-template-columns:1fr}.form{grid-template-columns:1fr}.full{grid-column:auto}.top{align-items:flex-start}.primary{padding:9px 12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside><div class="logo"><div class="brand">KAMLYNN</div><div class="sub">神灵 · GAME TOP-UP</div></div>
+<div class="nav">
+<button class="active" onclick="page('dash',this)">⌂　Dashboard</button>
+<button onclick="page('members',this)">♢　会员管理</button>
+<button onclick="page('orders',this)">◈　充值记录</button>
+<button onclick="page('benefits',this)">✦　会员福利</button>
+</div></aside>
+<main>
+<section id="dash"><div class="top"><div><h1>KAMLYNN 神灵</h1><div class="desc">游戏充值会员管理中心 · 简单、清楚、好用</div></div><button class="primary" onclick="openMember()">＋ 新增会员</button></div>
+<div class="cards"><div class="card"><div class="label">总会员</div><div class="num" id="mc">0</div></div><div class="card"><div class="label">累计充值</div><div class="num accent" id="tt">RM 0.00</div></div><div class="card"><div class="label">本月充值</div><div class="num" id="mt">RM 0.00</div></div><div class="card"><div class="label">总积分</div><div class="num" id="pt">0</div></div></div>
+<div class="grid"><div class="panel"><h2>最近充值</h2><div class="tablewrap"><table><thead><tr><th>会员</th><th>游戏</th><th>金额</th><th>日期</th><th>状态</th></tr></thead><tbody id="recent"></tbody></table></div></div><div class="panel"><h2>快速操作</h2><div class="quick"><button onclick="openMember()">＋ 添加新会员</button><button onclick="page('orders',document.querySelectorAll('.nav button')[2])">◈ 查看充值</button><button onclick="page('benefits',document.querySelectorAll('.nav button')[3])">✦ 查看福利</button></div></div></div></section>
+
+<section id="members" style="display:none"><div class="top"><div><h1>会员管理</h1><div class="desc">记录 KAMLYNN 神灵会员资料</div></div><button class="primary" onclick="openMember()">＋ 新增会员</button></div><div class="panel"><input class="search" id="search" placeholder="搜索会员 / UID / 游戏..." oninput="renderMembers()"><div id="memberList"></div></div></section>
+
+<section id="orders" style="display:none"><div class="top"><div><h1>充值记录</h1><div class="desc">每一笔充值清清楚楚</div></div><button class="primary" onclick="openOrder()">＋ 添加充值</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>会员</th><th>UID</th><th>游戏</th><th>金额</th><th>积分</th><th>日期</th><th>状态</th></tr></thead><tbody id="orderList"></tbody></table></div></div></section>
+
+<section id="benefits" style="display:none"><div class="top"><div><h1>会员福利</h1><div class="desc">KAMLYNN 神灵会员专属权益</div></div></div><div class="cards"><div class="card"><div class="label">🎁 充值优惠</div><div class="num">会员专属</div><div class="desc">享有店内会员充值优惠</div></div><div class="card"><div class="label">💎 积分</div><div class="num">RM1 = 1 PT</div><div class="desc">充值即可累计积分</div></div><div class="card"><div class="label">⚡ 优先处理</div><div class="num">Priority</div><div class="desc">会员订单优先处理</div></div><div class="card"><div class="label">🎉 专属活动</div><div class="num">VIP Event</div><div class="desc">不定期会员活动</div></div></div><div class="panel"><h2>权益说明</h2><p class="desc" style="line-height:1.9">成为 KAMLYNN 神灵会员后，可享有会员专属优惠、充值积分、订单优先处理及会员活动福利。具体优惠以店铺当期活动为准。</p></div></section>
+</main></div>
+
+<div class="modal" id="mm"><div class="box"><h2>新增会员 ✦</h2><div class="form">
+<label>会员名称<input id="mn" placeholder="例如：77"></label><label>常玩游戏<input id="mg" placeholder="例如：MLBB"></label>
+<label>游戏 UID<input id="mu" placeholder="例如：123456789"></label><label>联系方式<input id="mcnt" placeholder="WhatsApp / IG"></label>
+<label class="full">备注<input id="mnote" placeholder="可留空"></label></div><div class="actions"><button class="secondary" onclick="closeMember()">取消</button><button class="primary" onclick="saveMember()">保存会员</button></div></div></div>
+
+<div class="modal" id="om"><div class="box"><h2>新增充值 ◈</h2><div class="form">
+<label>会员<select id="omem"></select></label><label>游戏<input id="ogame" placeholder="例如：Mobile Legends"></label>
+<label>金额（RM）<input id="oamt" type="number" step="0.01" placeholder="10"></label><label>日期<input id="odate" type="date"></label>
+</div><div class="actions"><button class="secondary" onclick="closeOrder()">取消</button><button class="primary" onclick="saveOrder()">保存充值</button></div></div></div>
+
+<script>
+const MK="kamlynn_members_v2",OK="kamlynn_orders_v2";
+let members=JSON.parse(localStorage.getItem(MK)||"[]"),orders=JSON.parse(localStorage.getItem(OK)||"[]");
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+function persist(){localStorage.setItem(MK,JSON.stringify(members));localStorage.setItem(OK,JSON.stringify(orders));render()}
+function page(id,b){document.querySelectorAll("main section").forEach(x=>x.style.display="none");$(id).style.display="block";document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");render()}
+function openMember(){$("mm").classList.add("show")}function closeMember(){$("mm").classList.remove("show")}
+function saveMember(){let name=$("mn").value.trim();if(!name)return alert("请输入会员名称");members.push({id:Date.now()+"",name,game:$("mg").value.trim(),uid:$("mu").value.trim(),contact:$("mcnt").value.trim(),note:$("mnote").value.trim()});["mn","mg","mu","mcnt","mnote"].forEach(id=>$(id).value="");persist();closeMember()}
+function openOrder(){if(!members.length)return alert("请先新增会员！");$("omem").innerHTML=members.map(m=>`<option value="${m.id}">${esc(m.name)} · ${esc(m.uid)}</option>`).join("");$("odate").value=new Date().toISOString().slice(0,10);$("om").classList.add("show")}
+function closeOrder(){$("om").classList.remove("show")}
+function saveOrder(){let amount=Number($("oamt").value);if(!amount||amount<=0)return alert("请输入正确金额");orders.push({id:Date.now()+"",memberId:$("omem").value,game:$("ogame").value.trim()||"未注明",amount,date:$("odate").value||new Date().toISOString().slice(0,10),points:Math.floor(amount),status:"已完成"});$("ogame").value="";$("oamt").value="";persist();closeOrder()}
+function renderMembers(){let q=($("search")?.value||"").toLowerCase(),list=members.filter(m=>(m.name+" "+m.uid+" "+m.game+" "+m.contact).toLowerCase().includes(q));$("memberList").innerHTML=list.length?list.map(m=>{let total=orders.filter(o=>o.memberId===m.id).reduce((a,o)=>a+o.amount,0);return `<div class="member"><div class="avatar">${esc(m.name[0]||"K")}</div><div class="mi"><b>${esc(m.name)}</b><small>${esc(m.game||"未注明")} · UID ${esc(m.uid||"-")}</small></div><div class="right"><b>RM ${total.toFixed(2)}</b><small>累计充值</small></div></div>`}).join(""):'<div class="empty">还没有会员，先添加一个吧 ✦</div>'}
+function renderOrders(){let body=$("orderList");body.innerHTML=orders.slice().reverse().map(o=>{let m=members.find(x=>x.id===o.memberId)||{name:"未知",uid:"-"};return `<tr><td>${esc(m.name)}</td><td>${esc(m.uid)}</td><td>${esc(o.game)}</td><td>RM ${o.amount.toFixed(2)}</td><td>${o.points} PT</td><td>${o.date}</td><td class="status">✓ ${o.status}</td></tr>`}).join("")||'<tr><td colspan="7" class="empty">暂无充值记录</td></tr>';$("recent").innerHTML=orders.slice().reverse().slice(0,6).map(o=>{let m=members.find(x=>x.id===o.memberId)||{name:"未知"};return `<tr><td>${esc(m.name)}</td><td>${esc(o.game)}</td><td>RM ${o.amount.toFixed(2)}</td><td>${o.date}</td><td class="status">✓</td></tr>`}).join("")||'<tr><td colspan="5" class="empty">暂无充值记录</td></tr>'}
+function render(){let total=orders.reduce((a,o)=>a+o.amount,0),ym=new Date().toISOString().slice(0,7),month=orders.filter(o=>o.date.startsWith(ym)).reduce((a,o)=>a+o.amount,0);$("mc").textContent=members.length;$("tt").textContent="RM "+total.toFixed(2);$("mt").textContent="RM "+month.toFixed(2);$("pt").textContent=orders.reduce((a,o)=>a+o.points,0);renderMembers();renderOrders()}
+render();
+</script>
+</body>
+</html>
