@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d18">
+<title>KAMLYNN | VIP Member Directory</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#100d18;
+  --panel:#1c1728;
+  --gold:#d8b46a;
+  --purple:#8b65c9;
+  --text:#f4efff;
+  --muted:#aaa0b8;
+  --border:#393047;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px 16px;
+  background:
+    radial-gradient(ellipse at top,#30203e 0%,#100d18 55%);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+
+.wrap{
+  max-width:1100px;
+  margin:auto;
+}
+
+header{
+  text-align:center;
+  padding:45px 10px 35px;
+}
+
+h1{
+  color:var(--gold);
+  font-size:36px;
+  letter-spacing:7px;
+  margin:0;
+  text-shadow:0 0 20px #d8b46a55;
+}
+
+.subtitle{
+  color:var(--muted);
+  letter-spacing:4px;
+  font-size:11px;
+  margin-top:12px;
+}
+
+.line{
+  width:85px;
+  height:2px;
+  background:var(--gold);
+  margin:23px auto;
+}
+
+.description{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.search-area{
+  max-width:600px;
+  margin:0 auto 25px;
+}
+
+.search{
+  width:100%;
+  padding:16px 18px;
+  background:#1c1728;
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:white;
+  font-size:14px;
+  outline:none;
+}
+
+.search:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 12px #d8b46a22;
+}
+
+.count{
+  text-align:center;
+  color:var(--gold);
+  font-size:13px;
+  margin:22px 0;
+  letter-spacing:1px;
+}
+
+.section-title{
+  color:var(--gold);
+  text-align:center;
+  letter-spacing:3px;
+  font-size:17px;
+  margin:35px 0 5px;
+}
+
+.track-window{
+  width:100%;
+  overflow:hidden;
+  padding:20px 0 35px;
+  position:relative;
+  touch-action:pan-y;
+}
+
+.track{
+  display:flex;
+  width:max-content;
+  gap:18px;
+  animation:marquee 35s linear infinite;
+}
+
+.track-window:hover .track{
+  animation-play-state:paused;
+}
+
+.track.dragging .member{
+  cursor:grabbing;
+}
+
+.member{
+  flex:0 0 260px;
+  min-height:175px;
+  padding:22px;
+  background:
+    linear-gradient(145deg,#292137,#171320);
+  border:1px solid #80643c;
+  border-radius:15px;
+  box-shadow:0 8px 25px #0005;
+  position:relative;
+  overflow:hidden;
+}
+
+.member::after{
+  content:"";
+  position:absolute;
+  width:100px;
+  height:100px;
+  right:-45px;
+  bottom:-45px;
+  border-radius:50%;
+  background:#8b65c922;
+}
+
+.vip{
+  font-size:10px;
+  color:var(--gold);
+  letter-spacing:3px;
+  margin-bottom:14px;
+}
+
+.member h3{
+  font-size:19px;
+  color:var(--text);
+  margin:0 0 16px;
+  overflow-wrap:anywhere;
+}
+
+.member p{
+  color:var(--muted);
+  font-size:13px;
+  margin:9px 0;
+  overflow-wrap:anywhere;
+}
+
+.member strong{
+  color:var(--gold);
+}
+
+@keyframes marquee{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+
+.empty,.loading{
+  width:100%;
+  text-align:center;
+  padding:45px 10px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.error{
+  color:#e58c9a;
+}
+
+footer{
+  text-align:center;
+  padding:55px 10px 25px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:2;
+  letter-spacing:1px;
+}
+
+@media(max-width:600px){
+  h1{font-size:30px}
+  .member{flex-basis:230px}
+  header{padding-top:35px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .track{animation:none}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+  <h1>KAMLYNN</h1>
+  <div class="subtitle">VIP MEMBER DIRECTORY</div>
+  <div class="line"></div>
+  <div class="description">
+    EXCLUSIVE MEMBER COLLECTION
+  </div>
+</header>
+
+<div class="search-area">
+  <input
+    id="search"
+    class="search"
+    type="search"
+    placeholder="⌕  搜索会员名字 / 游戏 / UID..."
+    autocomplete="off"
+  >
+</div>
+
+<div id="count" class="count">
+  正在读取会员资料...
+</div>
+
+<div class="section-title">
+  ✦ VIP MEMBERS ✦
+</div>
+
+<div class="track-window">
+  <div id="members" class="track">
+    <div class="loading">LOADING...</div>
+  </div>
+</div>
+
+<footer>
+  © KAMLYNN VIP MEMBER SYSTEM<br>
+  EXCLUSIVE MEMBER COLLECTION<br>
+  PRIVATE INFORMATION PROTECTED
+</footer>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://afbpkheecurnnjoqpzou.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_R9w6S-b_7tEkd2YybfKfCg_52ZiLjlR";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let members = [];
+let animationTimer = null;
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function renderMembers(){
+
+  clearTimeout(animationTimer);
+
+  const keyword = $("search").value
+    .trim().toLowerCase();
+
+  const filtered = members.filter(m =>
+    [m.name,m.game,m.uid].some(v =>
+      String(v ?? "").toLowerCase().includes(keyword)
+    )
+  );
+
+  $("count").textContent =
+    `TOTAL ${filtered.length} PUBLIC MEMBERS`;
+
+  const box = $("members");
+
+  if(!filtered.length){
+    box.style.animation = "none";
+    box.innerHTML =
+      '<div class="empty">没有找到相关会员资料</div>';
+    return;
+  }
+
+  const cards = filtered.map(m => `
+    <article class="member">
+      <div class="vip">✦ KAMLYNN VIP MEMBER</div>
+      <h3>${escapeHTML(m.name || "会员")}</h3>
+      <p>GAME：<strong>${escapeHTML(m.game || "未填写")}</strong></p>
+      <p>UID：<strong>${escapeHTML(m.uid || "未填写")}</strong></p>
+    </article>
+  `).join("");
+
+  if(filtered.length === 1){
+    box.style.animation = "none";
+    box.innerHTML = cards;
+    return;
+  }
+
+  box.innerHTML = cards + cards;
+  box.style.animation = "";
+
+  const duration = Math.max(18,filtered.length * 5);
+
+  box.style.animationDuration = duration + "s";
+}
+
+async function loadMembers(){
+
+  $("count").textContent = "正在读取会员资料...";
+
+  const {data,error} = await db
+    .from("public_members")
+    .select("id,name,game,uid,created_at")
+    .order("id",{ascending:false});
+
+  if(error){
+    $("count").textContent = "读取会员资料失败";
+    $("members").innerHTML =
+      '<div class="empty error">无法读取公开会员资料，请检查数据库权限。</div>';
+    console.error(error);
+    return;
+  }
+
+  members = data || [];
+  renderMembers();
+}
+
+$("search").addEventListener("input",renderMembers);
+
+loadMembers();
+</script>
+
+</body>
+</html>
