@@ -186,7 +186,7 @@ async function loadMembers() {
   container.innerHTML = data.map(m => `
     <div class="member">
       <div class="member-name">
-        ${escapeHTML(m.name || "VIP Member")}
+        ${escapeHTML(m.member_alias || "VIP MEMBER")}
       </div>
 
       <div class="game">
